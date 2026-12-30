@@ -47,7 +47,9 @@ All three sequences live in [`SRC/img/renders/`](../_PROJECT/SRC/img/renders/). 
 
 On desktop, `slideHoldDuration` sets the pause between transitions. The desktop `sceneIntroTimingScale` of 27 controls the share of scroll time spent introducing the title and container. The script reads the slide count separately from the DOM.
 
-On devices matching `(hover: none) and (pointer: coarse)`, GSAP reveals the title and frame, then holds the frame for manual navigation. Scenes uses the same Splide loop, drag settings and 650 ms horizontal transition as Gallery. Swipe left for the next screenshot or right for the previous one. The list wraps in both directions. The side hints follow Gallery’s compact layout threshold. Scenes has no autoplay, page counter or navigation buttons. Vertical scrolling remains native.
+Scenes uses the carousel at widths up to 577 CSS pixels regardless of input reporting. It also uses the carousel for a coarse primary pointer or a touch-capable device in the small GSAP layout (width or height up to 576 px). A phone with a pen can report hover capability. Hover does not disable swipe navigation. A short, wide mouse-only desktop keeps scroll-controlled crossfades.
+
+GSAP reveals the title and frame, then holds the frame for manual navigation. Scenes uses the same Splide loop, drag settings and 650 ms horizontal transition as Gallery. Swipe left for the next screenshot or right for the previous one. The list wraps in both directions. The side hints follow Gallery’s compact layout threshold. Scenes has no autoplay, page counter or navigation buttons. Vertical scrolling remains native.
 
 Load `function.js` before `gsap-animation.js` so both sections can use `createLoopCarousel`. Only the touch layout wraps the original images in a Splide track. Cleanup saves the index on `.scenes-slides`, destroys the carousel and restores the original image order before GSAP builds the next layout. The desktop crossfade also serves as a fallback if Splide is unavailable.
 
@@ -80,7 +82,11 @@ Hero measures the tools block against the available text area after fonts and im
 
 Stage and Scenes cap frame width using the small viewport height, section border and frame aspect ratio. Gallery reserves 155 px for thumbnails, gap, padding and border when thumbnails are visible. Compact layouts omit that allowance. Keep these limits in sync with the underlying spacing.
 
-On devices matching `(hover: none) and (pointer: coarse)` with support for both viewport units, sections override the default height with `100lvh` to stabilize the background crop. Stage and Scenes reserve the difference between the large and small viewport heights as bottom padding. Hero positions its title relative to the small viewport. The compact gallery uses `100svh`. ScrollTrigger skips minor height-only refreshes on touch-only devices in this mode.
+Before first paint, a small script in the HTML head sets `--screen-height` from `screen.height` in CSS pixels on full-width touch displays. Toolbar-only changes leave this value untouched. Rotation updates it. Narrower windows fall back to `100lvh`.
+
+On coarse pointers, phone widths and short touch layouts with viewport unit support, the larger of that screen height and `100lvh` sets both section height and minimum height. The minimum keeps ScrollTrigger's inline pin dimensions from shrinking the background. Hero and Stage use the small viewport for essential content. ScrollTrigger still skips minor height-only refreshes on touch-only devices.
+
+The resting center of Scenes and Gallery follows half the visible viewport height (`50dvh`). A relative CSS offset leaves GSAP's entrance transform intact. The Gallery trigger ID supplies the `.pin-spacer-gallery` selector. Its content box uses the visible height and preserves the pin spacing as padding, so the background cannot add a final scroll past the centered slide.
 
 | File | Condition | Effect |
 | --- | --- | --- |

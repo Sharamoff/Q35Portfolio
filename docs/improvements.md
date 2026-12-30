@@ -6,7 +6,7 @@ Stable backgrounds, the shared animation lifecycle, on-demand video seeking and 
 
 ## 1. Stable mobile backgrounds (implemented)
 
-The [layout](../_PROJECT/SRC/style/_grid.scss) uses a large viewport height for the background and a small viewport height for essential content on coarse pointers without hover. See [viewport units](https://web.dev/blog/viewport-units). The initial desktop rules remain the fallback.
+The [layout](../_PROJECT/SRC/style/_grid.scss) uses a full-screen minimum for mobile backgrounds and a small viewport height for essential content. This addresses the blank strip visible in the Samsung Internet recording when both toolbars collapse. Check the [sizing rules](architecture.md#styles-and-viewport-conditions) and verify the crop on a physical phone.
 
 The [animation script](../_PROJECT/SRC/js/gsap-animation.js) enables `ignoreMobileResize` under the same conditions. This skips small vertical refreshes on touch-only devices. Check trigger positions after rotating a device. See [ScrollTrigger configuration](https://gsap.com/docs/v3/Plugins/ScrollTrigger/static.config%28%29/).
 

@@ -7,6 +7,7 @@
 1. **Write and maintain all project documentation in English. Reply to the project owner in Russian.** Keep technical guides and rules in `docs/` as UTF-8 Markdown. Link new documents from the [index](README.md). Update the relevant guide whenever build steps, page structure or media requirements change.
 2. Run `git status --short` from the repository root before editing. Preserve existing work and stage only files related to the task.
 3. Edit the site in `_PROJECT/SRC/`. Use Gulp to update the corresponding output in `_PROJECT/BUILD/`. Review both directories because Git tracks them.
+   Deliver changes in `BUILD/`. Only create a ZIP archive when explicitly requested.
 4. Keep working PSD files, Blender scenes, editing projects and PNG sequences outside directories that Gulp copies to the site. Use optimized web exports.
 
 ## Related changes

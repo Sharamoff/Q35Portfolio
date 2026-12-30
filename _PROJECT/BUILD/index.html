@@ -5,6 +5,24 @@
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<script>
+		// Size the background before the first paint, independent of browser toolbars.
+		(() => {
+			if (!navigator.maxTouchPoints) return;
+			const root = document.documentElement;
+			let previous;
+			function setScreenHeight() {
+				const fullWidth = Math.abs(screen.width - innerWidth) <= 1;
+				const height = fullWidth ? screen.height : 0;
+				if (previous === height) return;
+				previous = height;
+				if (height) root.style.setProperty('--screen-height', height + 'px');
+				else root.style.removeProperty('--screen-height');
+			}
+			setScreenHeight();
+			window.addEventListener('resize', setScreenHeight);
+		})();
+	</script>
 	<meta name="description" content="Ihar Sharamau personal website. Design Engineer. Web design. UI design. Web development.">
 	<meta name="keywords" content="Q35 3D Animation, Ihar Sharamau, design, web design, ui design, ui/ux, web developer, Blender, Figma, Adobe XD, Sketch, Photoshop, Illustrator, After Effects, HTML5, CSS3, SASS/SCSS, JS, Bootstrap, Tailwind CSS, Grid&Flex Layout, RWD, Gulp, GitHub">
 

@@ -26,6 +26,8 @@ If output differs, inspect the reported files and run `npx gulp build` after che
 
 - Desktop checks cover local fonts, four pins, deferred media, forward and reverse video seeks, resize and reload recovery, thumbnail layout and autoplay pause outside Gallery.
 - Touch checks cover a failed screenshot request, retry, the five-image window, swipes across the loop boundary, rotation and compact Gallery loading.
+- A mouse-only test switches from a 577 px phone layout to a short desktop window and checks both Scenes navigation modes.
+- The toolbar simulation keeps a 412 × 892 screen while varying visible height between 710 and 808 CSS pixels. It overrides pointer queries in the page script to exercise touch with a fine pointer. It checks the backgrounds, carousel centers and final scroll bound, then rotates to an 892 × 412 screen.
 - Short-screen checks measure the bounds of key elements at laptop and phone sizes.
 
 The [GitHub Actions workflow](../.github/workflows/check.yml) runs both suites on pushes and pull requests with a clean npm installation and Chromium on Linux. It does not publish the site.

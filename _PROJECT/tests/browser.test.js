@@ -153,6 +153,74 @@ test('touch: retry, five screenshots, loop swipes, rotation and compact Gallery'
   assert.equal([...images].filter(name => name.startsWith('r')).length, 7);
 });
 
+test('phone width enables Scenes without touch, short desktop windows keep scroll navigation', async t => {
+  const page = await browser.newPage({ viewport: { width: 577, height: 900 } });
+  t.after(() => page.close());
+  await page.goto(origin + '/_q35/');
+  await ready(page);
+  const slider = page.locator('.scenes-carousel.is-initialized');
+  await slider.waitFor({ state: 'attached' });
+  await page.setViewportSize({ width: 1200, height: 550 });
+  await slider.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => ScrollTrigger.getAll()[2]?.end === 22 * innerHeight);
+});
+
+test('phone toolbars: all four backgrounds cover the same screen before and after pinning', async t => {
+  const page = await browser.newPage({ isMobile: true, hasTouch: true });
+  t.after(() => page.close());
+  // Simulate a touch phone whose pen is reported as the primary pointer.
+  await page.addInitScript(() => {
+    const match = window.matchMedia.bind(window);
+    window.matchMedia = query => match(query
+      .replace(/\(hover:\s*none\)/g, '(hover: hover)')
+      .replace(/\(pointer:\s*coarse\)/g, '(pointer: fine)'));
+  });
+  const session = await page.context().newCDPSession(page);
+  // Keep the physical display fixed while only the browser's visible area changes.
+  const resize = height => session.send('Emulation.setDeviceMetricsOverride', {
+    mobile: true, width: 412, height, screenWidth: 412, screenHeight: 892, deviceScaleFactor: 2.625
+  });
+  await resize(710);
+  await page.goto(origin + '/_q35/', { waitUntil: 'domcontentloaded' });
+  const heights = () => page.locator('section').evaluateAll(sections =>
+    sections.map(section => section.getBoundingClientRect().height));
+  assert.deepEqual(await heights(), [892, 892, 892, 892]);
+  await ready(page);
+  assert.equal(await page.locator('.scenes-carousel.is-initialized').count(), 1);
+  const centered = async selector => {
+    const box = await page.locator(selector).boundingBox();
+    const delta = box.y + box.height / 2 - await page.evaluate(() => innerHeight / 2);
+    assert.ok(Math.abs(delta) <= 1, `${selector} offset by ${delta}px`);
+  };
+  for (const index of [0, 1, 2, 3]) {
+    await go(page, index, index === 3 ? 1 : 0.8);
+    for (const height of [760, 808, 710]) {
+      await resize(height);
+      await page.waitForFunction(h => innerHeight === h, height);
+      const box = await page.locator('section').nth(index).boundingBox();
+      assert.equal(box.height, 892);
+      assert.ok(Math.abs(box.y) <= 1 && box.y + box.height >= height);
+      if (index === 2) await centered('.scenes-slides');
+      if (index === 3) {
+        await centered('.gallery-splide');
+        await centered('.gallery-splide__main');
+        const tail = await page.evaluate(() =>
+          document.documentElement.scrollHeight - innerHeight - ScrollTrigger.getAll()[3].end);
+        assert.ok(Math.abs(tail) <= 1, `Extra scroll after Gallery: ${tail}px`);
+      }
+    }
+  }
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    mobile: true, width: 892, height: 330, screenWidth: 892, screenHeight: 412, deviceScaleFactor: 2.625
+  });
+  await page.waitForFunction(() => document.querySelector('.gallery-screen').offsetHeight === 412);
+  assert.deepEqual(await heights(), [412, 412, 412, 412]);
+  await go(page, 3, 1);
+  await centered('.gallery-splide');
+  await go(page, 2, 0.9);
+  await centered('.scenes-slides');
+});
+
 test('short screens: Hero tools, Stage and Gallery stay inside the viewport', async t => {
   for (const [width, height] of [[1280, 800], [1024, 600], [844, 390], [568, 320], [320, 568]]) {
     const page = await browser.newPage({

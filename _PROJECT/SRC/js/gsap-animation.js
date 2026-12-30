@@ -161,10 +161,13 @@ function initResponsiveScenes(){
 	media.add({
 		all:"all",
 		isMobile:"(max-width: 576px), (max-height: 576px)",
+		phoneWidth:"(max-width: 577px)",
 		portrait:"(max-width: 768px) and (orientation: portrait)",
-		touch:"(hover: none) and (pointer: coarse)"
+		coarse:"(pointer: coarse)"
 	},({conditions})=>{
-		const {isMobile,portrait,touch}=conditions;
+		const {isMobile,phoneWidth,portrait,coarse}=conditions;
+		// A phone can advertise hover or a fine primary pointer alongside touch.
+		const touch=coarse || (isMobile && navigator.maxTouchPoints>0);
 		ignoreMobileResize=touch && CSS.supports("height: 100lvh") && CSS.supports("height: 100svh");
 		ScrollTrigger.config({ignoreMobileResize});
 
@@ -176,7 +179,8 @@ function initResponsiveScenes(){
 
 		initHeroScene(isMobile);
 		const stopVideoUpdates=initStageScene(isMobile);
-		const stopScenesNavigation=initScenesScene(titleOptions,touch && typeof Splide!=="undefined" && typeof createLoopCarousel==="function");
+		const useCarousel=(phoneWidth || touch) && typeof Splide!=="undefined" && typeof createLoopCarousel==="function";
+		const stopScenesNavigation=initScenesScene(titleOptions,useCarousel);
 		initGalleryScene(titleOptions);
 		return ()=>{
 			rememberView();
@@ -371,6 +375,7 @@ function initGalleryScene({top,yPercent,scrub}){
 
 	const galleryTL=gsap.timeline({
 		scrollTrigger:{
+			id:"gallery",
 			trigger:".gallery-screen",
 			onRefresh:syncVisibility,
 			start:"top top",

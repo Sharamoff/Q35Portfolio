@@ -631,34 +631,50 @@ section {
 }
 
 // Keep the cover crop stable while browser controls expand and collapse.
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse),
+       (max-width: $size-sm),
+       (any-pointer: coarse) and (max-height: $size-sm) {
   @supports (height: 100lvh) and (height: 100svh) {
     section {
-      height: 100lvh;
+      // ScrollTrigger writes an inline height and max-height when pinning.
+      // A stable minimum also covers browsers that initially report a short lvh.
+      --panel-height: max(100lvh, var(--screen-height, 100lvh));
+      height: var(--panel-height);
+      min-height: var(--panel-height);
     }
 
-    // Reserve the toolbar area inside the pinned, border-box sections.
-    .stage-screen,
-    .scenes-screen {
-      padding-bottom: calc(100lvh - 100svh);
+    .stage-screen {
+      padding-bottom: calc(var(--panel-height) - 100svh);
     }
 
     .hero-title {
-      bottom: calc(100lvh - 80svh);
+      bottom: calc(var(--panel-height) - 80svh);
 
       @media (max-height: $size-sm) {
-        bottom: calc(100lvh - 75svh);
+        bottom: calc(var(--panel-height) - 75svh);
       }
     }
 
     .hero-text {
-      bottom: calc(100lvh - 100svh);
+      bottom: calc(var(--panel-height) - 100svh);
     }
 
-    @media (max-width: $size-md), (max-height: $size-md) {
-      .gallery-screen .gallery-splide {
-        height: 100svh;
-      }
+    // Keep GSAP's entrance transform separate from the visible viewport center.
+    .gallery-screen {
+      justify-content: center;
+    }
+
+    // The last pin needs only the visible height after its scroll distance.
+    // Keep GSAP's padding and clip the background overhang at the page end.
+    .pin-spacer-gallery {
+      box-sizing: content-box !important;
+      height: 100dvh !important;
+      overflow: clip !important;
+    }
+
+    .scenes-screen .scenes-slides,
+    .gallery-screen .gallery-splide {
+      top: calc(50dvh - 50%);
     }
   }
 }
