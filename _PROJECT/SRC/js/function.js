@@ -1,9 +1,31 @@
 (() => {
 	'use strict';
 
+	function loadImage(image) {
+		if (!image.dataset.src) return;
+		image.src = image.dataset.src;
+		delete image.dataset.src;
+	}
+
+	function observeSection(section, onChange) {
+		if (!section) return;
+		if (!window.IntersectionObserver) return onChange(true);
+		const observer = new IntersectionObserver(entries => {
+			onChange(entries[entries.length - 1].isIntersecting, observer);
+		}, { rootMargin: Math.round(window.innerHeight * 0.9) + 'px 0px' });
+		observer.observe(section);
+	}
+
+	// All screenshots overlap, so native lazy loading cannot tell them apart.
+	observeSection(document.querySelector('.scenes-screen'), (near, observer) => {
+		if (!near) return;
+		observer?.disconnect();
+		document.querySelectorAll('.scenes-slide').forEach(loadImage);
+	});
+
 	const gallery = document.querySelector('.gallery-splide');
 	if (!gallery || typeof Splide === 'undefined') return;
-	const desktopQuery = window.matchMedia('(min-width: 577px) and (min-height: 769px)');
+	const hideThumbs = window.matchMedia('(max-width: 769px), (max-height: 769px)');
 
 	const main = new Splide('.gallery-splide__main', {
 			type: 'loop',
@@ -45,6 +67,35 @@
 	main.mount();
 	thumbs.mount();
 
+	let nearGallery = false;
+	function loadNearby(index) {
+		if (!nearGallery) return;
+		const count = main.length;
+		// Start the destination first, including jumps via thumbnail navigation.
+		loadImage(main.Components.Slides.getAt(index).slide.querySelector('img'));
+		main.Components.Slides.get().forEach(item => {
+			const original = item.isClone ? item.slideIndex : item.index;
+			const distance = Math.abs(original - index);
+			if (Math.min(distance, count - distance) <= 3) {
+				loadImage(item.slide.querySelector('img'));
+			}
+		});
+	}
+
+	function loadThumbnails() {
+		if (!nearGallery || hideThumbs.matches) return;
+		gallery.querySelectorAll('.gallery-splide__thumbs img[data-src]').forEach(loadImage);
+	}
+
+	main.on('move', loadNearby);
+	main.on('refresh', () => loadNearby(main.index));
+	hideThumbs.addEventListener('change', loadThumbnails);
+	observeSection(gallery.closest('.gallery-screen'), near => {
+		nearGallery = near;
+		loadNearby(main.index);
+		loadThumbnails();
+	});
+
 	main.on('drag', () => main.Components.Autoplay.pause());
 	main.on('dragged', () => main.Components.Autoplay.play());
 
@@ -58,7 +109,7 @@
 		cancelAnimationFrame(resizeFrame);
 		resizeFrame = requestAnimationFrame(() => {
 			main.refresh();
-			if (desktopQuery.matches) {
+			if (!hideThumbs.matches) {
 				thumbs.refresh();
 				thumbs.go(main.index);
 			}

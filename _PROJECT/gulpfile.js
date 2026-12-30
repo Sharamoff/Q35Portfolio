@@ -8,7 +8,7 @@ const
 	rigger = require('gulp-rigger'),
 	uglify = require('gulp-uglify'),
 	cssmin = require('gulp-clean-css'),
-	rimraf = require('rimraf'),
+	{ rimraf } = require('rimraf'),
 	browserSync = require('browser-sync').create();
 
 const path = {
@@ -21,6 +21,8 @@ const path = {
 	},
 	src: {
 		html:       'SRC/*.html',
+		icons:      ['SRC/android-chrome-*.png', 'SRC/apple-touch-icon.png',
+		             'SRC/favicon-*.png', 'SRC/favicon.ico', 'SRC/favicon.svg', 'SRC/site.webmanifest'],
 		js:         'SRC/js/*.js',
 		style:      'SRC/style/*.*css',
 		img:        'SRC/img/**/*.*',
@@ -33,7 +35,7 @@ const path = {
 		img:        'SRC/img/**/*.*',
 		animation:  'SRC/animation/**/*.*',
 	},
-	clean: './BUILD'
+	clean: require('node:path').join(__dirname, 'BUILD')
 };
 
 const config = {
@@ -49,6 +51,12 @@ const config = {
 gulp.task('html:build', () => {
 	return gulp.src(path.src.html)
 		.pipe(rigger())
+		.pipe(gulp.dest(path.build.html))
+		.pipe(browserSync.stream())
+});
+
+gulp.task('icons:build', () => {
+	return gulp.src(path.src.icons, { base: 'SRC' })
 		.pipe(gulp.dest(path.build.html))
 		.pipe(browserSync.stream())
 });
@@ -88,6 +96,7 @@ gulp.task('animation:build', () => {
 
 gulp.task('build', gulp.parallel(
 		'html:build',
+		'icons:build',
 		'js:build',
 		'style:build',
 		'image:build',
@@ -98,6 +107,7 @@ gulp.task('build', gulp.parallel(
 
 gulp.task('watch', () => {
 	gulp.watch(path.watch.html,       gulp.series('html:build'));
+	gulp.watch(path.src.icons,        gulp.series('icons:build'));
 	gulp.watch(path.watch.js,         gulp.series('js:build'));
 	gulp.watch(path.watch.style,      gulp.series('style:build'));
 	gulp.watch(path.watch.img, 	      gulp.series('image:build'));
@@ -110,9 +120,8 @@ gulp.task('webserver', () => {
 });
 
 
-gulp.task('clean', (cb) => {
-	rimraf(path.clean, cb);
-});
+gulp.task('clean', () => rimraf(path.clean));
+gulp.task('rebuild', gulp.series('clean', 'build'));
 
 
 gulp.task('default', gulp.series('build', gulp.parallel('webserver', 'watch')));

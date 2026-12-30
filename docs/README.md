@@ -36,16 +36,17 @@ Run `npx gulp` to build, serve [localhost:3001](http://localhost:3001/) and watc
 
 ## Gulp tasks
 
-Paths below are relative to `_PROJECT/`. The build runs five tasks in parallel. To run one task, use its name, for example `npx gulp style:build`.
+Paths below are relative to `_PROJECT/`. The build runs six tasks in parallel. To run one task, use its name, for example `npx gulp style:build`.
 
 | Task | Input | Processing and destination |
 | --- | --- | --- |
 | `html:build` | `SRC/*.html` | Rigger → `BUILD/` |
+| `icons:build` | Android and Apple icons, favicons and `site.webmanifest` in the root of `SRC/` | Copy to the root of `BUILD/` |
 | `style:build` | `SRC/style/*.*css` | Sass → Autoprefixer → Clean CSS → `BUILD/css/main.css` |
 | `js:build` | `SRC/js/*.js` | Rigger → Uglify → separate files in `BUILD/js/` |
 | `image:build` | `SRC/img/**/*.*` | Copy to `BUILD/img/` |
 | `animation:build` | `SRC/animation/**/*.*` | Copy to `BUILD/animation/` |
 
-**The build leaves existing files in place.** Renaming or deleting a source file can leave stale output. No task copies icons or `site.webmanifest` from the root of `SRC/`. These files exist in the tracked output. For a fresh build, follow the [publishing checks](rules.md#before-publishing).
+The default watcher includes icons and the manifest. The regular build overwrites matching files and leaves other files in place. Renaming or deleting a source file can leave stale output.
 
-The `clean` task calls rimraf as a function with a callback. The installed v6 package exports an object, so `npx gulp clean` is incompatible with the current dependency.
+**Clean builds delete the entire output directory.** Check for manual changes in the tracked `BUILD/` directory first. Run `npx gulp clean` to remove it or `npx gulp rebuild` to remove it and run all six tasks after cleanup completes. Follow the [publishing checks](rules.md#before-publishing).
