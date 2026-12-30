@@ -15,7 +15,9 @@ const path = {
 	build: {
 		html:       'BUILD/',
 		js:         'BUILD/js/',
+		vendor:     'BUILD/vendor/',
 		css:        'BUILD/css/',
+		fonts:      'BUILD/fonts/',
 		img:        'BUILD/img/',
 		animation:  'BUILD/animation/',
 	},
@@ -24,7 +26,16 @@ const path = {
 		icons:      ['SRC/android-chrome-*.png', 'SRC/apple-touch-icon.png',
 		             'SRC/favicon-*.png', 'SRC/favicon.ico', 'SRC/favicon.svg', 'SRC/site.webmanifest'],
 		js:         'SRC/js/*.js',
+		vendor: [
+			'node_modules/gsap/dist/gsap.min.js',
+			'node_modules/gsap/dist/ScrollTrigger.min.js',
+			'node_modules/@splidejs/splide/dist/js/splide.min.js',
+			'node_modules/@splidejs/splide/dist/js/splide.min.js.map',
+			'node_modules/@splidejs/splide/dist/css/splide.min.css',
+			'node_modules/@splidejs/splide/LICENSE'
+		],
 		style:      'SRC/style/*.*css',
+		fonts:      'SRC/fonts/**/*.{woff2,txt}',
 		img:        'SRC/img/**/*.*',
 		animation:  'SRC/animation/**/*.*',
 	},
@@ -61,11 +72,24 @@ gulp.task('icons:build', () => {
 		.pipe(browserSync.stream())
 });
 
+// Preserve the distributed files, including license notices and source maps.
+gulp.task('vendor:build', () => {
+	return gulp.src(path.src.vendor)
+		.pipe(gulp.dest(path.build.vendor))
+		.pipe(browserSync.stream())
+});
+
 gulp.task('js:build', () => {
 	return gulp.src(path.src.js)
 		.pipe(rigger())
 		.pipe(uglify())
 		.pipe(gulp.dest(path.build.js))
+		.pipe(browserSync.stream())
+});
+
+gulp.task('fonts:build', () => {
+	return gulp.src(path.src.fonts)
+		.pipe(gulp.dest(path.build.fonts))
 		.pipe(browserSync.stream())
 });
 
@@ -97,6 +121,8 @@ gulp.task('animation:build', () => {
 gulp.task('build', gulp.parallel(
 		'html:build',
 		'icons:build',
+		'vendor:build',
+		'fonts:build',
 		'js:build',
 		'style:build',
 		'image:build',
@@ -108,6 +134,7 @@ gulp.task('build', gulp.parallel(
 gulp.task('watch', () => {
 	gulp.watch(path.watch.html,       gulp.series('html:build'));
 	gulp.watch(path.src.icons,        gulp.series('icons:build'));
+	gulp.watch(path.src.fonts,        gulp.series('fonts:build'));
 	gulp.watch(path.watch.js,         gulp.series('js:build'));
 	gulp.watch(path.watch.style,      gulp.series('style:build'));
 	gulp.watch(path.watch.img, 	      gulp.series('image:build'));

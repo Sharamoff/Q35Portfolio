@@ -6,6 +6,11 @@
   "moduleType": "globals",
   "author": "Ihar Sharamau",
   "license": "ISC",
+  "scripts": {
+    "test": "npm run test:build && npm run test:browser",
+    "test:build": "node --test tests/build.test.js",
+    "test:browser": "node --test tests/browser.test.js"
+  },
   "devDependencies": {
     "browser-sync": "^3.0.3",
     "gulp": "^4.0.2",
@@ -15,10 +20,13 @@
     "gulp-rigger": "^0.5.8",
     "gulp-sass": "^6.0.0",
     "gulp-uglify": "^3.0.2",
+    "playwright": "1.56.1",
     "rimraf": "^6.0.1",
-    "sass": "1.78.0"
+    "sass": "1.78.0",
+    "serve-static": "1.16.3"
   },
   "dependencies": {
+    "@splidejs/splide": "4.1.4",
     "gsap": "3.15.1"
   }
 }

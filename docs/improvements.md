@@ -12,14 +12,14 @@ The [animation script](../_PROJECT/SRC/js/gsap-animation.js) enables `ignoreMobi
 
 ## 2. Further scroll improvements
 
-- In [the carousel script](../_PROJECT/SRC/js/function.js), avoid calling `main.refresh()` for every toolbar resize. Compare the actual carousel dimensions and thumbnail visibility first. Keep native vertical scrolling, horizontal dragging and pinch zoom available. Test `touch-action: pan-y pinch-zoom` on the existing carousel selectors.
+- [Gallery resizing](audit.md#gallery-resize-implemented) now relies on Splide's own dimension checks. Test `touch-action: pan-y pinch-zoom` on Gallery separately and verify native vertical scrolling and horizontal dragging.
 - Keep native scrolling for the first iteration. [ScrollTrigger.normalizeScroll](https://gsap.com/docs/v3/Plugins/ScrollTrigger/static.normalizeScroll%28%29/) changes input handling and cannot reliably freeze browser controls in portrait iOS Safari.
 
 ## 3. Simplify the animation lifecycle
 
-All four sections now share one [gsap.matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/) setup. It tracks layout size, portrait title placement and coarse pointer input independently. The intro still finishes before the pinned timelines start. Test direct reloads in the middle of the page before changing intro timing.
+All four sections now share one [gsap.matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/) setup. It tracks layout size, portrait title placement and coarse pointer input independently. A fresh visit plays the intro before the pinned timelines start. A reload with a saved position initializes the pins immediately.
 
-Stage now uses [on-demand video seeking](architecture.md#video-seeking) with the existing damping values. When replacing the video, compare rapid forward and reverse seeks on both formats and check that the loop stops at rest.
+Stage now uses [staged preloading and on-demand video seeking](architecture.md#video-seeking) with the existing damping values. When replacing the video, compare initial media transfer, rapid forward and reverse seeks on both formats and check that the loop stops at rest.
 
 The four pins add approximately 23 viewport heights of scrolling on desktop and 17 on touch devices. On phones, consider letting Hero and Gallery flow normally. For reduced motion, show text immediately, provide native video controls and disable autoplay.
 
@@ -34,4 +34,4 @@ The four pins add approximately 23 viewport heights of scrolling on desktop and 
 
 ## 5. Build maintenance
 
-The [build tasks](README.md#gulp-tasks) now copy root icons and the manifest, and cleanup uses the promise-based rimraf API. Logo filenames match the lowercase HTML paths in Git. The npm and CDN versions of GSAP and ScrollTrigger match. Follow the [update rules](rules.md#related-changes) for future upgrades.
+The [build tasks](README.md#gulp-tasks) now copy root icons, the manifest, local fonts and local GSAP, ScrollTrigger and Splide assets. Cleanup uses the promise-based rimraf API. Logo filenames match the lowercase HTML paths in Git. Follow the [update rules](rules.md#related-changes) for future upgrades.
